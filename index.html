@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Bank Pro</title>
+
+<style>
+:root {
+    --bg: #f8fafc;
+    --card: rgba(255,255,255,0.85);
+    --text: #0f172a;
+    --primary: #2563eb;
+    --border: #e2e8f0;
+    --shadow: rgba(0,0,0,0.08);
+}
+
+[data-theme="dark"] {
+    --bg: #020617;
+    --card: rgba(15,23,42,0.85);
+    --text: #e5e7eb;
+    --border: #1e293b;
+    --shadow: rgba(0,0,0,0.4);
+}
+
+body {
+    margin:0;
+    font-family:-apple-system, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    transition:.3s;
+}
+
+.container { max-width:1100px; margin:auto; padding:15px; }
+
+.header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.toggle {
+    cursor:pointer;
+    padding:8px 12px;
+    border-radius:20px;
+    border:1px solid var(--border);
+}
+
+/* CARD */
+.card {
+    background:var(--card);
+    backdrop-filter:blur(10px);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:16px;
+    margin-top:15px;
+    box-shadow:0 10px 25px var(--shadow);
+}
+
+/* INPUT */
+input,select {
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:transparent;
+    color:inherit;
+}
+
+/* BUTTON */
+button {
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(135deg,#3b82f6,#2563eb);
+    color:white;
+}
+
+/* GRID */
+.grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+@media(max-width:600px){
+    .grid { grid-template-columns:1fr; }
+}
+
+/* LIST */
+.item {
+    display:flex;
+    justify-content:space-between;
+    padding:10px;
+    border-bottom:1px solid var(--border);
+}
+
+.gain { color:#22c55e; }
+.expense { color:#ef4444; }
+
+.balance {
+    font-size:28px;
+    font-weight:bold;
+}
+
+/* CALENDAR */
+.calendar {
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:6px;
+}
+.day {
+    padding:10px;
+    border-radius:10px;
+    text-align:center;
+    cursor:pointer;
+}
+.day.event { background:var(--primary); color:white; }
+.day.today { border:2px solid var(--primary); }
+
+/* CALC */
+.calc-display {
+    height:70px;
+    font-size:28px;
+    text-align:right;
+    padding:10px;
+    border-radius:12px;
+    border:1px solid var(--border);
+}
+.calc {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+}
+.calc button { height:60px; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h2>💰 Finance Bank</h2>
+<div class="toggle" onclick="toggleTheme()">🌗</div>
+</div>
+
+<!-- ADD -->
+<div class="card">
+<input id="desc" placeholder="Descrição">
+
+<div class="grid">
+<input id="amount" type="number" placeholder="Valor">
+<select id="type">
+<option value="gain">Ganho</option>
+<option value="expense">Despesa</option>
+</select>
+</div>
+
+<select id="category">
+<option>Investimento</option>
+<option>Apartamento</option>
+<option>Comida</option>
+<option>Presente</option>
+<option>Faculdade</option>
+<option>Compras online</option>
+<option>Carro</option>
+</select>
+
+<select id="bank">
+<option>C6</option>
+<option>Inter</option>
+<option>Nubank</option>
+<option>Caixa</option>
+</select>
+
+<input type="date" id="date">
+
+<button onclick="add()">Adicionar</button>
+</div>
+
+<!-- BALANCE -->
+<div class="card">
+<div id="balance" class="balance">R$ 0</div>
+</div>
+
+<!-- DASH -->
+<div class="card">
+<canvas id="chart" width="300" height="300"></canvas>
+<div id="legend"></div>
+</div>
+
+<!-- FATURA -->
+<div class="card">
+<h3>Faturas</h3>
+<div id="bills"></div>
+</div>
+
+<!-- LIST -->
+<div class="card">
+<div id="list"></div>
+</div>
+
+<!-- CALENDAR -->
+<div class="card">
+<div style="display:flex;justify-content:space-between;">
+<button onclick="changeMonth(-1)">←</button>
+<h3 id="monthLabel"></h3>
+<button onclick="changeMonth(1)">→</button>
+</div>
+<div class="calendar" id="calendar"></div>
+</div>
+
+<!-- CALC -->
+<div class="card">
+<input id="calcDisplay" class="calc-display" readonly>
+
+<div class="calc">
+<button onclick="clr()">C</button>
+<button onclick="press('(')">(</button>
+<button onclick="press(')')">)</button>
+<button onclick="press('/')">÷</button>
+
+<button onclick="press('7')">7</button>
+<button onclick="press('8')">8</button>
+<button onclick="press('9')">9</button>
+<button onclick="press('*')">×</button>
+
+<button onclick="press('4')">4</button>
+<button onclick="press('5')">5</button>
+<button onclick="press('6')">6</button>
+<button onclick="press('-')">-</button>
+
+<button onclick="press('1')">1</button>
+<button onclick="press('2')">2</button>
+<button onclick="press('3')">3</button>
+<button onclick="press('+')">+</button>
+
+<button onclick="press('0')" style="grid-column:span 2">0</button>
+<button onclick="press('.')">.</button>
+<button onclick="calc()">=</button>
+</div>
+</div>
+
+</div>
+
+<script>
+let db = JSON.parse(localStorage.getItem("fin")) || [];
+
+/* THEME */
+const savedTheme = localStorage.getItem("theme") || "light";
+document.documentElement.setAttribute("data-theme", savedTheme);
+
+function toggleTheme(){
+    const current = document.documentElement.getAttribute("data-theme");
+    const newTheme = current==="dark"?"light":"dark";
+    document.documentElement.setAttribute("data-theme", newTheme);
+    localStorage.setItem("theme", newTheme);
+}
+
+/* ADD */
+function add(){
+    let t = {
+        desc:desc.value,
+        amount:+amount.value,
+        type:type.value,
+        category:category.value,
+        bank:bank.value,
+        date:date.value
+    };
+
+    if(!t.desc||!t.amount||!t.date) return alert("Preencha");
+
+    db.push(t);
+    localStorage.setItem("fin",JSON.stringify(db));
+    render();
+}
+
+/* RENDER */
+function render(){
+    list.innerHTML="";
+    let bal=0, cat={}, bankSum={};
+
+    db.forEach(t=>{
+        let el=document.createElement("div");
+        el.className="item";
+        el.innerHTML=`${t.desc} <span class="${t.type}">
+        ${t.type=="gain"?"+":"-"} R$${t.amount}</span>`;
+        list.appendChild(el);
+
+        bal+=t.type=="gain"?t.amount:-t.amount;
+        cat[t.category]=(cat[t.category]||0)+t.amount;
+        bankSum[t.bank]=(bankSum[t.bank]||0)+t.amount;
+    });
+
+    balance.innerText="R$ "+bal.toFixed(2);
+    drawChart(cat);
+    renderBills(bankSum);
+    renderCalendar();
+    checkTodayBills();
+}
+
+/* CHART */
+function drawChart(data){
+    let ctx=chart.getContext("2d");
+    ctx.clearRect(0,0,300,300);
+
+    let total=Object.values(data).reduce((a,b)=>a+b,0);
+    let start=0,i=0;
+
+    legend.innerHTML="";
+
+    for(let k in data){
+        let v=data[k];
+        let slice=v/total*2*Math.PI;
+
+        ctx.beginPath();
+        ctx.moveTo(150,150);
+        ctx.arc(150,150,100,start,start+slice);
+        ctx.fillStyle=`hsl(${i*60},70%,60%)`;
+        ctx.fill();
+
+        legend.innerHTML+=`<div>${k}: R$${v.toFixed(2)}</div>`;
+        start+=slice; i++;
+    }
+}
+
+/* FATURA */
+function renderBills(b){
+    bills.innerHTML="";
+    for(let k in b){
+        bills.innerHTML+=`<div>${k}: R$${b[k].toFixed(2)}</div>`;
+    }
+}
+
+/* CALENDAR */
+let currentMonth = new Date();
+
+function changeMonth(offset){
+    currentMonth.setMonth(currentMonth.getMonth()+offset);
+    renderCalendar();
+}
+
+function renderCalendar(){
+    calendar.innerHTML="";
+    let year=currentMonth.getFullYear();
+    let month=currentMonth.getMonth();
+    let days=new Date(year,month+1,0).getDate();
+    let first=new Date(year,month,1).getDay();
+
+    monthLabel.innerText=currentMonth.toLocaleString("pt-BR",{month:"long",year:"numeric"});
+
+    for(let i=0;i<first;i++) calendar.innerHTML+="<div></div>";
+
+    for(let i=1;i<=days;i++){
+        let d=document.createElement("div");
+        d.className="day";
+        d.innerText=i;
+
+        let has=db.some(x=>{
+            let dt=new Date(x.date);
+            return dt.getDate()==i&&dt.getMonth()==month;
+        });
+
+        if(has) d.classList.add("event");
+
+        let today=new Date();
+        if(i==today.getDate()&&month==today.getMonth()){
+            d.classList.add("today");
+        }
+
+        d.onclick=()=>{
+            let items=db.filter(x=>{
+                let dt=new Date(x.date);
+                return dt.getDate()==i&&dt.getMonth()==month;
+            });
+
+            alert(items.map(i=>i.desc+" R$"+i.amount).join("\n")||"Sem eventos");
+        };
+
+        calendar.appendChild(d);
+    }
+}
+
+/* ALERT */
+function checkTodayBills(){
+    let today=new Date().toISOString().split("T")[0];
+    let due=db.filter(x=>x.date===today && x.type==="expense");
+    if(due.length){
+        alert("Hoje vence:\n"+due.map(i=>i.desc+" R$"+i.amount).join("\n"));
+    }
+}
+
+/* CALC */
+function press(v){ calcDisplay.value+=v; }
+function clr(){ calcDisplay.value=""; }
+function calc(){
+    try{
+        calcDisplay.value=Function("return "+calcDisplay.value)();
+    }catch{ alert("Erro"); }
+}
+
+render();
+</script>
+
+</body>
+</html>
